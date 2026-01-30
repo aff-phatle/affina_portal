@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: affina_portal_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=true
+      - REDIS_HOST=172.17.0.1
+      - MYSQL_HOST=172.16.10.32
+      - DB_HOST=172.16.10.32
+      - DB_USER=aff_admin
+      - DB_PASSWORD=affina_poOB7G9A51
+      - DB_NAME=affina_staging
+      - DB_PORT=3306
+    # volumes:
+    #   - ./backend/uploads:/app/uploads
+    # 💡 Bỏ comment nếu muốn lưu file uploads trên máy local
+    # ❌ Comment lại = files lưu trong container (mất khi xóa container)
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health/"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+    networks:
+      - affina_network
+
+networks:
+  affina_network:
+    name: affina_network
+    driver: bridge
